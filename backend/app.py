@@ -41,6 +41,9 @@ def live_data():
     return jsonify(data)
 
 # 🚀 Run server
-if __name__ == '__main__':
+@app.route("/")
+def home():
+    return "Smart Classroom API Running 🚀"
+    if __name__ == '__main__':
     print("🔥 Smart Classroom API is running 🚀")
     app.run(host='0.0.0.0', port=5000, debug=True)
