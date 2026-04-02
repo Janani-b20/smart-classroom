@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Classroom Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 60%;
+            margin: auto;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 10px;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎓 Smart Classroom Dashboard</h1>
+    <h4>Real-time Student Attention Monitoring System</h4>
+    <p id="status" style="color: green; font-weight: bold;">
+        🟢 Live Monitoring Active
+    </p>
+    <p id="time"></p>
+    <h3 id="alert-box" style="color:red;"></h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Score</th>
+                <th>Recommendation</th>
+            </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+
+    <script>
+
+        // 🔢 Animate score
+        function animateScores() {
+            const scores = document.querySelectorAll(".score");
+
+            scores.forEach(score => {
+                let finalValue = parseInt(score.innerText);
+                let start = 0;
+
+                let interval = setInterval(() => {
+                    if (start >= finalValue) {
+                        clearInterval(interval);
+                    } else {
+                        start++;
+                        score.innerText = start;
+                    }
+                }, 10);
+            });
+        }
+        function updateTime() {
+            let now = new Date();
+            document.getElementById("time").innerText =
+                "Last Updated: " + now.toLocaleTimeString();
+        }
+        // 📡 Fetch data
+        function fetchData() {
+            fetch("http://localhost:5000/api/live")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("status").innerText = "🟢 Live Monitoring Active";
+
+                    // 🚨 Alert system
+                    let alertBox = document.getElementById("alert-box");
+                    let lowAttention = data.filter(s => s.score < 50);
+
+                    if (lowAttention.length > 0) {
+                        alertBox.innerText = "⚠️ Some students need attention!";
+                    } else {
+                        alertBox.innerText = "";
+                    }
+
+                    const tableBody = document.getElementById("table-body");
+                    tableBody.innerHTML = "";
+
+                    data.forEach(student => {
+                        let row = document.createElement("tr");
+
+                        // 🎨 Highlight
+                        if (student.score < 50) {
+                            row.style.backgroundColor = "#ffcccc";
+                        } else if (student.score < 80) {
+                            row.style.backgroundColor = "#fff3cd";
+                        } else {
+                            row.style.backgroundColor = "#ccffcc";
+                        }
+
+                        row.innerHTML = `
+                <td>${student.name}</td>
+                <td class="score">${student.score}</td>
+                <td>${student.recommendation}</td>
+            `;
+
+                        tableBody.appendChild(row);
+                    });
+                    updateTime();
+                    // 🔥 Animate after loading
+                    animateScores();
+
+                })
+                .catch(err => console.log(err));
+        }
+
+        // 🔄 Auto refresh every 3 sec
+        setInterval(fetchData, 3000);
+
+        // 🚀 First load
+        fetchData();
+
+    </script>
+
+</body>
+
+</html>
